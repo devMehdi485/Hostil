@@ -64,8 +64,7 @@ class RoomClient extends ChangeNotifier {
     if (_disposed || link == Link.closed) return;
     final generation = ++_generation;
     _retry?.cancel();
-    await _dropChannel();
-    if (generation != _generation) return;
+    _dropChannel();
     try {
       final channel = _connector(uri);
       _channel = channel;
@@ -93,7 +92,7 @@ class RoomClient extends ChangeNotifier {
   void _broken(int generation) {
     if (generation != _generation || _disposed || link == Link.closed) return;
     _pulse?.cancel();
-    unawaited(_dropChannel());
+    _dropChannel();
     link = state == null ? Link.connecting : Link.lost;
     notifyListeners();
     final waits = [400, 900, 1600, 2600, 4000, 5000];
@@ -111,11 +110,11 @@ class RoomClient extends ChangeNotifier {
     }
   }
 
-  Future<void> _dropChannel() async {
+  void _dropChannel() {
     final sub = _sub, channel = _channel;
     _sub = null;
     _channel = null;
-    await sub?.cancel();
+    unawaited(sub?.cancel());
     unawaited(channel?.sink.close().catchError((_) {}));
   }
 
@@ -138,10 +137,16 @@ class RoomClient extends ChangeNotifier {
         final n = (code: j['code'] as String, message: j['message'] as String);
         if (n.code == 'auth' && renewToken != null && !_renewed) {
           _renewed = true;
+          // La fermeture qui suit ce refus ne doit pas relancer l'ancien jeton.
+          final generation = ++_generation;
+          _pulse?.cancel();
           renewToken!().then((t) {
             token = t;
-            connect();
-          }).catchError((_) => _broken(_generation));
+            return connect();
+          }).catchError((_) {
+            _renewed = false;
+            _broken(generation);
+          });
         } else if (const {'version', 'auth', 'not_found', 'full'}.contains(n.code) || (n.code == 'name' && state == null)) {
           _close(state != null && n.code == 'not_found' ? (code: 'expired', message: 'La partie s’est terminée sans toi.') : n);
         } else if (n.code != 'rate' || state != null) {
@@ -174,7 +179,7 @@ class RoomClient extends ChangeNotifier {
     _generation++;
     _pulse?.cancel();
     _retry?.cancel();
-    unawaited(_dropChannel());
+    _dropChannel();
     if (!_disposed) notifyListeners();
   }
 
@@ -216,7 +221,7 @@ class RoomClient extends ChangeNotifier {
     _generation++;
     _pulse?.cancel();
     _retry?.cancel();
-    unawaited(_dropChannel());
+    _dropChannel();
     _notices.close();
     _reactions.close();
     super.dispose();

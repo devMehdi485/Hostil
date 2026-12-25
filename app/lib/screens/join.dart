@@ -122,20 +122,19 @@ class _JoinScreenState extends State<JoinScreen> with SingleTickerProviderStateM
     ),
   );
 
-  Widget _field(double w) => Semantics(
-    label: 'Code de la partie, quatre lettres',
-    textField: true,
-    child: GestureDetector(
-      onTap: () {
-        // Rouvre le clavier même si le champ a déjà le focus.
-        _focus.unfocus();
-        _focus.requestFocus();
-        SystemChannels.textInput.invokeMethod<void>('TextInput.show');
-      },
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Row(
+  Widget _field(double w) => GestureDetector(
+    excludeFromSemantics: true,
+    onTap: () {
+      // Rouvre le clavier même si le champ a déjà le focus.
+      _focus.unfocus();
+      _focus.requestFocus();
+      SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+    },
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        ExcludeSemantics(
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               for (var i = 0; i < 4; i++)
@@ -145,34 +144,37 @@ class _JoinScreenState extends State<JoinScreen> with SingleTickerProviderStateM
                 ),
             ],
           ),
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0,
-              child: TextField(
-                controller: _text,
-                focusNode: _focus,
-                autofocus: true,
-                autocorrect: false,
-                enableSuggestions: false,
-                showCursor: false,
-                keyboardType: TextInputType.visiblePassword,
-                textCapitalization: TextCapitalization.characters,
-                inputFormatters: [
-                  TextInputFormatter.withFunction((old, now) {
-                    final t = cleanCode(now.text);
-                    return TextEditingValue(
-                      text: t,
-                      selection: TextSelection.collapsed(offset: t.length),
-                    );
-                  }),
-                ],
-                onChanged: _changed,
-                onSubmitted: (_) => _join(),
-              ),
+        ),
+        Positioned.fill(
+          // Le vrai champ est invisible, mais les lecteurs d'écran le trouvent.
+          child: Opacity(
+            opacity: 0,
+            alwaysIncludeSemantics: true,
+            child: TextField(
+              decoration: const InputDecoration(labelText: 'Code de la partie, quatre lettres', border: InputBorder.none),
+              controller: _text,
+              focusNode: _focus,
+              autofocus: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              showCursor: false,
+              keyboardType: TextInputType.visiblePassword,
+              textCapitalization: TextCapitalization.characters,
+              inputFormatters: [
+                TextInputFormatter.withFunction((old, now) {
+                  final t = cleanCode(now.text);
+                  return TextEditingValue(
+                    text: t,
+                    selection: TextSelection.collapsed(offset: t.length),
+                  );
+                }),
+              ],
+              onChanged: _changed,
+              onSubmitted: (_) => _join(),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }
