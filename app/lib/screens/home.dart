@@ -29,7 +29,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   static const _lines = [
-    'Encore vous ? Bon. Installez-vous.',
+    'Ah, vous voilà. Bon. Installez-vous.',
     'Trois joueurs minimum. Oui, il faut avoir des amis.',
     'Je note tout. Surtout ce que vous regretterez.',
     'On m’a promis un public. J’attends toujours.',
@@ -68,6 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final s = context.session;
     return Stage(
       safeTop: false,
+      safeBottom: false,
       maxWidth: double.infinity,
       child: Column(children: [
         Expanded(
@@ -153,7 +154,7 @@ class _Desk extends StatelessWidget {
         decoration: BoxDecoration(color: context.c.stage, border: const Border(top: BorderSide(color: Mire.ink, width: 6))),
         child: Center(
           heightFactor: 1,
-          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: Padding(padding: const EdgeInsets.fromLTRB(HSpace.gutter, 16, HSpace.gutter, 0), child: child)),
+          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: Padding(padding: EdgeInsets.fromLTRB(HSpace.gutter, 16, HSpace.gutter, math.max(14, MediaQuery.paddingOf(context).bottom)), child: child)),
         ),
       );
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -83,6 +84,31 @@ class Session extends ChangeNotifier {
     }();
   }
 
+  Timer? _retry;
+  int _failures = 0;
+
+  /// Compte à jour et boutique ouverte. Si le serveur ne répond pas, on réessaie tout seul, de moins en moins souvent.
+  Future<void> sync() async {
+    _retry?.cancel();
+    try {
+      await ensureAccount();
+      _failures = 0;
+      if (!purchases.ready) await purchases.init();
+    } on ApiError {
+      if (_disposed) return;
+      _retry = Timer(Duration(seconds: math.min(30, 3 << math.min(_failures++, 4))), sync);
+    }
+  }
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _retry?.cancel();
+    super.dispose();
+  }
+
   Future<String> _redeem(String productId, String token) async {
     await ensureAccount();
     final r = await api.redeem(productId, token);
@@ -127,7 +153,7 @@ class Session extends ChangeNotifier {
   void leaveRoom() {
     _setRoom(null);
     notifyListeners();
-    unawaited(ensureAccount().catchError((_) {}));
+    unawaited(sync());
   }
 
   // --- Profil et réglages ---------------------------------------------------------
@@ -145,6 +171,7 @@ class Session extends ChangeNotifier {
     onboarded = true;
     _prefs.setBool('onboarded', true);
     notifyListeners();
+    if (!accountKnown) unawaited(sync());
   }
 
   void update({ThemeMode? theme, SpeakerMode? speaker, bool? calm, bool? voice, bool? sounds, bool? haptics, double? music}) {

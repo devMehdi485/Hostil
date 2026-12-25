@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,7 +35,11 @@ class _HostilAppState extends State<HostilApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) Fx.resumeAll();
+    if (state == AppLifecycleState.resumed) {
+      Fx.resumeAll();
+      // Partie gratuite du jour, achat fait ailleurs, réseau revenu : on se remet à jour.
+      unawaited(widget.session.sync());
+    }
     if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) Fx.pauseAll();
   }
 

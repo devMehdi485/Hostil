@@ -80,7 +80,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void _notice(Notice n) {
     if (!mounted) return;
     if (n.code == 'paywall') {
-      unawaited(_session.ensureAccount().catchError((_) {}));
+      unawaited(_session.sync());
       showPaywall(context);
       return;
     }
@@ -148,7 +148,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           case Phase.podium:
             if (speaker) Fx.play(Sfx.fanfare);
             Fx.buzz(Buzz.success);
-            unawaited(_session.ensureAccount().catchError((_) {}));
+            unawaited(_session.sync());
           default:
             break;
         }

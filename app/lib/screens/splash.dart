@@ -28,7 +28,7 @@ class _SplashScreenState extends State<SplashScreen> {
     unawaited(Fx.warmUp());
     final session = SessionScope.read(context);
     // Le réseau ne bloque jamais l'ouverture : l'accueil sait vivre hors ligne.
-    unawaited(session.ensureAccount().then((_) => session.purchases.init()).catchError((_) {}));
+    unawaited(session.sync());
     _timer = Timer(const Duration(milliseconds: 1500), () {
       if (!mounted) return;
       enterStage<void>(context, session.onboarded && session.name.isNotEmpty ? const HomeScreen() : const OnboardingScreen(), replace: true);
