@@ -122,7 +122,7 @@ class _Steps extends StatelessWidget {
         final face = math.min(w * 0.96, box.maxHeight * 0.28);
         final tallest = box.maxHeight - face - 40;
         // Ordre d'entrée : troisième, deuxième, premier. Ordre à l'écran : 2, 1, 3.
-        final slots = [if (top.length > 1) (1, 0.72, 800, Mire.cyan), (0, 1.0, 1500, Mire.yellow), if (top.length > 2) (2, 0.52, 200, Mire.pink)];
+        final slots = [if (top.length > 1) (1, 0.72, 800, Mire.cyan), (0, 1.0, 1500, Mire.yellow), if (top.length > 2) (2, 0.6, 200, Mire.pink)];
         // Le chiffre prend ce que le nom et le score lui laissent.
         final lines = MediaQuery.textScalerOf(context).scale(17) * 2.6;
         double digit(int i, double h) => math.min(i == 0 ? 58 : 40, (tallest * h - 30 - lines) * 0.8);
