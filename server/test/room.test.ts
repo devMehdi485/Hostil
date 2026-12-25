@@ -57,6 +57,16 @@ describe('salon et reconnexion', { concurrency: true }, () => {
     assert.equal(bots[0]!.bye, 'left');
   });
 
+  it('rend les commandes à la personne qui a créé la partie quand elle revient d’une coupure', async () => {
+    const { bots, accounts, code } = await table(base, ['Ana', 'Bob', 'Cid', 'Dia']);
+    bots[0]!.send({ t: 'start' });
+    await bots[1]!.until((s) => s.phase === 'announce');
+    bots[0]!.ws.terminate();
+    await bots[1]!.until((s) => s.creatorId !== accounts[0]!.playerId);
+    const back = await new Bot(base, accounts[0]!.token, 'Ana', code, 0).connect();
+    assert.equal((await back.until(() => true)).creatorId, accounts[0]!.playerId);
+  });
+
   it('exclut un joueur, qui ne peut pas revenir', async () => {
     const { bots, accounts, code } = await table(base, ['Ana', 'Bob', 'Cid']);
     bots[1]!.send({ t: 'kick', playerId: accounts[2]!.playerId });

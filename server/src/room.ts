@@ -72,6 +72,8 @@ export class Room {
   readonly players = new Map<string, Player>();
   phase: Phase = 'lobby';
   creatorId: string;
+  /** À qui reviennent les commandes si cette personne se reconnecte. */
+  private ownerId: string;
   settings: { packId: string; hostId: string; length: 'short' | 'normal' };
   lastActivity = Date.now();
   closed = false;
@@ -102,7 +104,7 @@ export class Room {
     settings: Room['settings'],
     private deps: { db: Db; brain: ResilientBrain; onClose: (room: Room) => void },
   ) {
-    this.creatorId = creatorId;
+    this.creatorId = this.ownerId = creatorId;
     this.settings = settings;
   }
 
@@ -140,7 +142,8 @@ export class Room {
       };
       this.players.set(playerId, p);
     }
-    if (!this.players.get(this.creatorId)?.conn && this.phase !== 'lobby') this.migrateCreator();
+    if (playerId === this.ownerId) this.creatorId = playerId;
+    else if (!this.players.get(this.creatorId)?.conn && this.phase !== 'lobby') this.migrateCreator();
     if (isNew && this.phase === 'lobby') this.speak(fill(pick(linesOf(this.settings.hostId).lobby), { name: clean }), 'moqueur');
     this.checkPause();
     conn.send({ t: 'welcome', playerId, now: Date.now() });
@@ -180,6 +183,7 @@ export class Room {
     p.conn?.close();
     if (!this.players.size) return this.close('closed');
     if (this.creatorId === playerId) this.migrateCreator();
+    if (this.ownerId === playerId) this.ownerId = this.creatorId;
     this.checkPause();
     this.maybeFinishEarly();
     this.broadcast();
