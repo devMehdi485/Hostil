@@ -61,6 +61,8 @@ interface Round {
 
 /** Temps laissé à un joueur déconnecté avant de ne plus attendre sa réponse. */
 const DROP_PATIENCE = 20_000;
+/** Délai avant de confier un salon d'attente abandonné à quelqu'un d'autre. */
+const LOBBY_PATIENCE = 180_000;
 const PAUSE_LIMIT = 120_000;
 const PROMPT_WAIT = 9_000;
 
@@ -158,6 +160,13 @@ export class Room {
         this.maybeFinishEarly();
         this.broadcast();
       }, DROP_PATIENCE * config.limits.speed + 50).unref();
+    } else if (this.creatorId === playerId) {
+      // Partir inviter des amis sur WhatsApp ne coûte pas sa place ; disparaître, si.
+      setTimeout(() => {
+        if (this.closed || p.conn || this.creatorId !== p.id) return;
+        this.migrateCreator();
+        this.broadcast();
+      }, LOBBY_PATIENCE * config.limits.speed).unref();
     }
     this.checkPause();
     this.broadcast();
@@ -449,7 +458,7 @@ export class Room {
         break;
       }
       case 'who':
-        if (!msg.choice || !r.participants.includes(msg.choice)) return;
+        if (!msg.choice || !r.participants.includes(msg.choice) || !this.players.has(msg.choice)) return;
         r.answers.set(p.id, { choice: msg.choice, at });
         break;
       case 'quiz':
@@ -780,6 +789,7 @@ export class Room {
     return {
       index: r.index, total: this.plan.length, mode: c.mode, title: c.title, final: r.index === this.plan.length - 1,
       spectating: !r.participants.includes(me),
+      participants: r.participants.filter((id) => this.players.has(id)),
       prompt: inPlay ? prompt : '',
       constraint: c.mode === 'punchline' ? c.constraint : null,
       sides: c.mode === 'debate' ? { a: c.sideA, b: c.sideB } : null,

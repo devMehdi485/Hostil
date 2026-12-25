@@ -47,7 +47,7 @@ export function planShow(packId: string, players: number, length: 'short' | 'nor
   const middle = (min + max) / 2;
 
   const draw = (allowed: Mode[], used: Map<Mode, number>): Mode => {
-    const scored = allowed.map((m) => ({ m, w: weights[m] / (1 + 1.6 * (used.get(m) ?? 0)) }));
+    const scored = allowed.map((m) => ({ m, w: weights[m] / (1 + 3 * (used.get(m) ?? 0)) }));
     let r = Math.random() * scored.reduce((n, x) => n + x.w, 0);
     for (const { m, w } of scored) if ((r -= w) <= 0) return m;
     return scored[0]!.m;

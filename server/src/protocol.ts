@@ -61,6 +61,8 @@ export interface RoundView {
   final: boolean;
   /** Vrai si le joueur est arrivé pendant la manche : il regarde. */
   spectating: boolean;
+  /** Ceux qui jouent cette manche : les retardataires n'y figurent pas. */
+  participants: string[];
   prompt: string;
   constraint: string | null;
   sides: { a: string; b: string } | null;
