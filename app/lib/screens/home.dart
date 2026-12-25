@@ -73,7 +73,9 @@ class _HomeScreenState extends State<HomeScreen> {
         Expanded(
           child: LayoutBuilder(builder: (context, box) {
             final top = MediaQuery.paddingOf(context).top;
-            final size = math.min((box.maxHeight - top) * 0.6, math.min(box.maxWidth * 0.68, 330.0));
+            // Sans la place pour une bulle, Victor garde la vedette et se tait.
+            final talks = box.maxHeight - top > 270;
+            final size = math.min((box.maxHeight - top) * (talks ? 0.6 : 0.86), math.min(box.maxWidth * 0.68, 330.0));
             return Stack(clipBehavior: Clip.none, children: [
               const Positioned.fill(child: _TestCard()),
               Positioned(
@@ -90,7 +92,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              Positioned(
+              if (talks)
+                Positioned(
                 left: 0, right: 0, bottom: size * 0.955,
                 child: Center(
                   child: ConstrainedBox(

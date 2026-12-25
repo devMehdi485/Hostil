@@ -131,6 +131,9 @@ class HostPainter extends CustomPainter {
     canvas.restore();
   }
 
+  /// Cadre de la tête dessinée par [paintHead].
+  static const headBounds = Rect.fromLTRB(27, 3, 173, 157);
+
   /// La tête seule, sans costume : logo et icône.
   void paintHead(Canvas c) {
     final v = idle?.value ?? 0.2;

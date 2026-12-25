@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hostil/core/models.dart';
 import 'package:hostil/core/room_client.dart';
 import 'package:hostil/game/game_screen.dart';
+import 'package:hostil/game/share_card.dart';
 import 'package:hostil/screens/create.dart';
 import 'package:hostil/screens/home.dart';
 import 'package:hostil/screens/join.dart';
@@ -61,6 +62,15 @@ void main() {
   shot('etat-coupure', () => GameScreen(room: FakeRoom(fresh(fixtures(4)['play-punchline'] ?? fixtures(8)['play-punchline']!), link: Link.lost)));
   shot('etat-pause', () => GameScreen(room: FakeRoom(fresh(fixtures(4)['scores']!, paused: true))));
   shot('etat-fin', () => GameScreen(room: FakeRoom(null, link: Link.closed, ending: (code: 'not_found', message: 'Aucune partie avec ce code. Vérifie les quatre lettres.'))));
+  for (final crowd in [4, 8]) {
+    shot('carte-$crowd', () => Material(child: FittedBox(child: ShareCard(fresh(fixtures(crowd)['podium']!)))));
+  }
+  for (final (name, id) in [('fiche-animateur', 'host_baronne'), ('fiche-pack', 'pack_foot'), ('fiche-offre', null)]) {
+    shot(name, () => const HomeScreen(), then: (t) async {
+      final context = t.element(find.byType(HomeScreen));
+      id == null ? showPaywall(context) : showProduct(context, id);
+    });
+  }
   for (final MapEntry(:key, :value) in fixtures(players).entries) {
     if (key == 'lobby' && players == 8) {
       final Json few = {...value, 'players': (value['players'] as List).take(2).toList()};

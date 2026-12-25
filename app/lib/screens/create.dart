@@ -144,6 +144,7 @@ class _HostCarouselState extends State<HostCarousel> {
       },
       itemBuilder: (context, i) {
         final h = hosts[i], on = h.id == widget.selected;
+        final slim = MediaQuery.sizeOf(context).width < 350;
         return AnimatedScale(
           scale: on ? 1 : 0.92,
           duration: HMotion.base,
@@ -161,7 +162,7 @@ class _HostCarouselState extends State<HostCarousel> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(HRadius.l),
                 child: Stack(children: [
-                  Positioned(left: -14, bottom: 0, child: HostFigure(h.id, size: 158, mood: on ? HostMood.moqueur : HostMood.neutre, still: !on)),
+                  Positioned(left: -14, bottom: 0, child: HostFigure(h.id, size: slim ? 134 : 158, mood: on ? HostMood.moqueur : HostMood.neutre, still: !on)),
                   Positioned(
                     left: 16, right: 16, top: 14,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -171,8 +172,8 @@ class _HostCarouselState extends State<HostCarousel> {
                     ]),
                   ),
                   Positioned(
-                    left: 136, right: 14, bottom: 20,
-                    child: Text('« ${h.quote} »', maxLines: 6, overflow: TextOverflow.ellipsis, style: HType.text(14.5, weight: 600, color: Mire.on(h.color))),
+                    left: slim ? 114 : 136, right: 14, bottom: 20,
+                    child: Text('« ${h.quote} »', textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.1), maxLines: 7, overflow: TextOverflow.ellipsis, style: HType.text(slim ? 13 : 14.5, weight: 600, color: Mire.on(h.color))),
                   ),
                   if (!s.owns(host: h.id)) const Positioned(right: 12, top: 12, child: LockBadge()),
                 ]),

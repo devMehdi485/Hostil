@@ -136,7 +136,8 @@ class ShowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final off = onTap == null && !busy;
     final face = off ? context.c.line : color ?? (kind == ShowButtonKind.primary ? Mire.red : context.c.card);
-    final ink = off ? context.c.soft : face == context.c.card ? context.c.text : Mire.on(face);
+    final neutral = face == context.c.card || face == context.c.field;
+    final ink = off ? context.c.soft : neutral ? context.c.text : Mire.on(face);
     final small = kind == ShowButtonKind.small;
     return Pressable(
       onTap: busy ? null : onTap,
@@ -144,7 +145,7 @@ class ShowButton extends StatelessWidget {
       sound: sound,
       builder: (context, p) => Block(
         color: face,
-        edge: off || face == context.c.card ? context.c.cardEdge : null,
+        edge: off || neutral ? context.c.cardEdge : null,
         radius: small ? HRadius.s : HRadius.m,
         depth: small ? 4 : 6,
         pressed: p,
@@ -766,7 +767,7 @@ Future<bool> confirm(BuildContext context, {required String title, required Stri
         const SizedBox(height: 22),
         ShowButton(yes, color: color, onTap: () => Navigator.pop(context, true)),
         const SizedBox(height: 10),
-        ShowButton(no, kind: ShowButtonKind.plain, onTap: () => Navigator.pop(context, false)),
+        ShowButton(no, color: context.c.field, onTap: () => Navigator.pop(context, false)),
       ]),
     ) ??
     false;

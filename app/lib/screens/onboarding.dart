@@ -75,21 +75,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           final i = p.floor().clamp(0, 2);
           final color = Color.lerp(list[i], list[i + 1], (p - i).clamp(0, 1))!;
           return Stage(
-            color: color,
-            footer: Row(children: [
-              Expanded(
-                child: Row(children: [
-                  for (var i = 0; i < 4; i++)
-                    AnimatedContainer(
-                      duration: HMotion.base,
-                      curve: HMotion.pop,
-                      width: i == _page ? 26 : 10, height: 10,
-                      margin: const EdgeInsets.only(right: 7),
-                      decoration: BoxDecoration(color: (last ? context.c.text : Mire.ink).withValues(alpha: i == _page ? 1 : 0.28), borderRadius: BorderRadius.circular(5)),
-                    ),
-                ]),
-              ),
-              SizedBox(width: 190, child: ShowButton(last ? 'C’est moi' : 'Suivant', color: last ? Mire.red : Mire.chalk, onTap: ready ? _next : null)),
+            color: p >= 3 ? null : color,
+            footer: Column(mainAxisSize: MainAxisSize.min, children: [
+              if (last && MediaQuery.viewInsetsOf(context).bottom < 60) _Consent(value: _adult, onChanged: (v) => setState(() => _adult = v)),
+              Row(children: [
+                Expanded(
+                  child: Row(children: [
+                    for (var i = 0; i < 4; i++)
+                      AnimatedContainer(
+                        duration: HMotion.base,
+                        curve: HMotion.pop,
+                        width: i == _page ? 26 : 10, height: 10,
+                        margin: const EdgeInsets.only(right: 7),
+                        decoration: BoxDecoration(color: (last ? context.c.text : Mire.ink).withValues(alpha: i == _page ? 1 : 0.28), borderRadius: BorderRadius.circular(5)),
+                      ),
+                  ]),
+                ),
+                SizedBox(width: 190, child: ShowButton(last ? 'C’est moi' : 'Suivant', color: last ? Mire.red : Mire.chalk, onTap: ready ? _next : null)),
+              ]),
             ]),
             child: child!,
           );
@@ -116,10 +119,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FitText('Et toi, t’es qui ?', align: Alignment.centerLeft, style: HType.show(30, color: context.c.text)),
               const SizedBox(height: 14),
-              ProfileEditor(name: _name, avatar: _avatar, onAvatar: (a) => setState(() => _avatar = a), preview: (box.maxHeight * 0.27).clamp(104, 230)),
-              const Spacer(),
-              const SizedBox(height: 14),
-              _Consent(value: _adult, onChanged: (v) => setState(() => _adult = v)),
+              ProfileEditor(name: _name, avatar: _avatar, onAvatar: (a) => setState(() => _avatar = a), preview: (box.maxHeight * 0.34).clamp(96, 240)),
             ]),
           ),
           ),
@@ -139,11 +139,11 @@ class _Pitch extends StatelessWidget {
         builder: (context, box) => FillScroll(
           padding: const EdgeInsets.fromLTRB(26, 16, 26, 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: Center(child: SizedBox(height: (box.maxHeight * 0.42).clamp(170, 380), child: FittedBox(child: art)))),
+            Expanded(child: Center(child: SizedBox(height: (box.maxHeight * 0.42).clamp(context.tight ? 120 : 170, 380), child: FittedBox(child: art)))),
             const SizedBox(height: 14),
-            FitTextBlock(title, style: HType.show(36, color: Mire.ink, height: 1.1)),
+            FitTextBlock(title, style: HType.show(context.tight ? 28 : 36, color: Mire.ink, height: 1.1)),
             const SizedBox(height: 12),
-            Text(body, style: HType.text(17.5, weight: 600, color: Mire.ink)),
+            Text(body, style: HType.text(context.tight ? 16 : 17.5, weight: 600, color: Mire.ink)),
             const SizedBox(height: 14),
           ]),
         ),

@@ -123,6 +123,9 @@ class _Steps extends StatelessWidget {
         final tallest = box.maxHeight - face - 40;
         // Ordre d'entrée : troisième, deuxième, premier. Ordre à l'écran : 2, 1, 3.
         final slots = [if (top.length > 1) (1, 0.72, 800, Mire.cyan), (0, 1.0, 1500, Mire.yellow), if (top.length > 2) (2, 0.52, 200, Mire.pink)];
+        // Le chiffre prend ce que le nom et le score lui laissent.
+        final lines = MediaQuery.textScalerOf(context).scale(17) * 2.6;
+        double digit(int i, double h) => math.min(i == 0 ? 58 : 40, (tallest * h - 30 - lines) * 0.8);
         return Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
           for (final (i, h, delay, color) in slots)
             Padding(
@@ -146,8 +149,7 @@ class _Steps extends StatelessWidget {
                               FitText(top[i].name, style: HType.show(17, color: Mire.ink)),
                               const SizedBox(height: 1),
                               FitText(CountUp.format(top[i].score), style: HType.text(17, weight: 800, color: Mire.ink)),
-                              const SizedBox(height: 4),
-                              Text('${top[i].rank}', textScaler: TextScaler.noScaling, style: HType.show(i == 0 ? 58 : 40, color: Mire.ink.withValues(alpha: 0.9))),
+                              if (digit(i, h) case final size when size > 15) ...[const SizedBox(height: 4), Text('${top[i].rank}', textScaler: TextScaler.noScaling, style: HType.show(size, color: Mire.ink.withValues(alpha: 0.9)))],
                             ]),
                           ),
                         ),

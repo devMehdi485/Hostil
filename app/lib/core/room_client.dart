@@ -121,7 +121,7 @@ class RoomClient extends ChangeNotifier {
 
   void _receive(String raw) {
     _lastHeard = DateTime.now();
-    final j = jsonDecode(raw) as Json;
+    final j = jsonDecode(typo(raw)) as Json;
     switch (j['t']) {
       case 'welcome':
         _attempt = 0;

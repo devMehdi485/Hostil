@@ -28,7 +28,7 @@ Map<String, Json> fixtures(int players) => (jsonDecode(File('test/fixtures/show_
 
 /// Ramène un instantané enregistré au présent, au tiers de son étape.
 Snapshot fresh(Json raw, {String? me, bool paused = false}) {
-  final j = jsonDecode(jsonEncode(raw)) as Json;
+  final j = jsonDecode(typo(jsonEncode(raw))) as Json;
   final now = DateTime.now().millisecondsSinceEpoch;
   if (j['deadline'] != null) {
     j['startedAt'] = now - 14000;

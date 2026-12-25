@@ -55,7 +55,7 @@ class Hud extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         IconBlock(Glyph.flag, label: 'Signaler un contenu', size: 42, onTap: () => showReport(context, s)),
-        if (skippable && s.isCreator) ...[const SizedBox(width: 8), IconBlock(Glyph.skip, label: 'Passer', size: 42, color: Mire.ink, onTap: room.skip)],
+        if (skippable && s.isCreator) ...[const SizedBox(width: 8), IconBlock(Glyph.skip, label: 'Passer', size: 42, color: color == null && context.c.dark ? Mire.chalk : Mire.ink, onTap: room.skip)],
       ]),
     );
   }
@@ -170,7 +170,7 @@ class _TimerBarState extends State<TimerBar> {
             child: AnimatedScale(
               scale: hot && _left.isOdd ? 1.22 : 1,
               duration: HMotion.quick,
-              child: Text('$_left', textAlign: TextAlign.end, style: HType.show(20, color: ink)),
+              child: FitText('$_left', align: Alignment.centerRight, style: HType.show(20, color: ink)),
             ),
           ),
         ]),

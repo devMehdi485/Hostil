@@ -118,18 +118,27 @@ class _ScoreRow extends StatelessWidget {
         color: face, depth: 4, radius: 17,
         border: me ? (lead ? Mire.ink : Mire.red) : null,
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: LayoutBuilder(
-          builder: (context, box) => Row(children: [
+        child: LayoutBuilder(builder: (context, box) {
+          // Écran étroit : le gain passe sous le nom, qui reste lisible.
+          final narrow = box.maxWidth < 330;
+          final gain = step >= 1 && p.delta > 0
+              ? Appear(scale: 0.2, from: const Offset(0, 14), child: Text('+${CountUp.format(p.delta)}', style: HType.text(narrow ? 13.5 : 15.5, weight: 800, height: 1.1, color: lead ? Mire.ink : context.c.dark ? Mire.green : const Color(0xFF0C7A47))))
+              : null;
+          return Row(children: [
             SizedBox(width: 27, child: FitText('$rank', style: HType.show(20, color: ink))),
             const SizedBox(width: 6),
             PlayerAvatar(p.avatar, size: (box.maxHeight * 0.92).clamp(34, 60), mood: !p.connected ? AvatarMood.asleep : step == 2 && p.rank < p.prevRank ? AvatarMood.happy : step == 2 && p.rank > p.prevRank ? AvatarMood.sad : AvatarMood.idle),
             const SizedBox(width: 10),
-            Expanded(child: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: HType.text(17, weight: 800, color: ink))),
-            if (step >= 1 && p.delta > 0)
-              Appear(scale: 0.2, from: const Offset(0, 14), child: Padding(padding: const EdgeInsets.only(right: 9), child: Text('+${CountUp.format(p.delta)}', style: HType.text(15.5, weight: 800, color: lead ? Mire.ink : context.c.dark ? Mire.green : const Color(0xFF0C7A47))))),
+            Expanded(
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: HType.text(17, weight: 800, color: ink, height: 1.1)),
+                if (narrow && gain != null) gain,
+              ]),
+            ),
+            if (!narrow && gain != null) Padding(padding: const EdgeInsets.only(right: 9), child: gain),
             CountUp(step == 0 ? p.score - p.delta : p.score, from: p.score - p.delta, style: HType.show(19, color: ink)),
-          ]),
-        ),
+          ]);
+        }),
       ),
     );
   }

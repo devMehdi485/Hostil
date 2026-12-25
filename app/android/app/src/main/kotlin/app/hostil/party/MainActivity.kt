@@ -1,4 +1,4 @@
-package app.hostil.hostil
+package app.hostil.party
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -3,6 +3,9 @@ import '../design/host_figure.dart';
 
 typedef Json = Map<String, dynamic>;
 
+/// Typographie française : la ponctuation double ne passe jamais seule à la ligne.
+String typo(String s) => s.replaceAllMapped(RegExp(' ([?!:;»%€])'), (m) => '\u00a0${m[1]}').replaceAll('« ', '«\u00a0');
+
 enum Mode { quiz, punchline, who, draw, debate, bluff }
 
 enum Phase { lobby, intro, announce, play, judging, vote, reveal, scores, finale, podium }

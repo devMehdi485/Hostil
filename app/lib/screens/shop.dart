@@ -315,7 +315,7 @@ class _HostSheetState extends State<_HostSheet> {
       const SizedBox(height: 14),
       Block(color: context.c.field, edge: context.c.cardEdge, child: Text('« ${h.quote} »', style: HType.text(18, weight: 700, color: context.c.text))),
       const SizedBox(height: 14),
-      ShowButton('Écouter sa voix', kind: ShowButtonKind.plain, icon: Glyph.voice, onTap: () => Voice.say(h.id, h.quote)),
+      ShowButton('Écouter sa voix', color: context.c.field, icon: Glyph.voice, onTap: () => Voice.say(h.id, h.quote)),
       const SizedBox(height: 10),
       BuyButton(h.productId, label: 'Débloquer'),
     ]);
@@ -358,6 +358,6 @@ Future<void> showPaywall(BuildContext context) => showSheet<void>(
             ),
           ),
         const SizedBox(height: 4),
-        ShowButton('Plus tard', kind: ShowButtonKind.plain, onTap: () => Navigator.pop(context)),
+        ShowButton('Plus tard', color: context.c.field, onTap: () => Navigator.pop(context)),
       ]),
     );

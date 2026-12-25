@@ -84,6 +84,9 @@ class HColors extends ThemeExtension<HColors> {
 }
 
 extension HTheme on BuildContext {
+  /// Vrai quand l'écran est court pour la taille de texte choisie : on resserre pour tout montrer.
+  bool get tight => MediaQuery.sizeOf(this).height / MediaQuery.textScalerOf(this).scale(1) < 660;
+
   /// Agrandit les textes de scène sur les grands téléphones, les resserre sur les petits.
   double get k => (MediaQuery.sizeOf(this).height / 790).clamp(0.86, 1.2);
 

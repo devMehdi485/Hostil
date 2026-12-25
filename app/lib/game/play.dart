@@ -89,7 +89,8 @@ class _PlaySceneState extends State<PlayScene> {
       mode: r.mode,
       footer: done || !_writes ? null : _answerBar(typing),
       child: Column(children: [
-        if (!typing) Hud(s, room, color: color) else const SizedBox(height: 10),
+        // Écran court : le dessin prend toute la place, le retour système suffit pour quitter.
+        if (!typing && !(r.mode == Mode.draw && !done && context.tight)) Hud(s, room, color: color) else const SizedBox(height: 10),
         TimerBar(s, room, color: color, quiet: done, onAlmostOver: () => _send(auto: true)),
         Expanded(
           child: AnimatedSwitcher(
@@ -146,6 +147,9 @@ class _PlaySceneState extends State<PlayScene> {
   }
 }
 
+/// Garde « a-t-elle » en un seul morceau au bout d'une ligne.
+String glue(String s) => s.replaceAllMapped(RegExp('(\\S)-t-(il|elle|on)'), (m) => '${m[1]}\u2060-\u2060t\u2060-\u2060${m[2]}');
+
 /// La consigne, en grand, sur un carton blanc.
 class PromptCard extends StatelessWidget {
   const PromptCard(this.text, {super.key, this.small = false, this.kicker, this.note});
@@ -158,12 +162,12 @@ class PromptCard extends StatelessWidget {
         color: Mire.chalk,
         edge: Mire.ink.withValues(alpha: 0.4),
         radius: HRadius.l,
-        padding: EdgeInsets.symmetric(horizontal: 20, vertical: small ? 13 : 22),
+        padding: EdgeInsets.symmetric(horizontal: 20, vertical: small ? (context.tight ? 9 : 13) : (context.tight ? 13 : 22)),
         child: SizedBox(
           width: double.infinity,
           child: Column(children: [
             if (kicker != null) ...[Text(kicker!, textAlign: TextAlign.center, style: HType.text(14.5, weight: 750, color: const Color(0xFF5D5480))), const SizedBox(height: 5)],
-            Text(text, textAlign: TextAlign.center, style: HType.text(small ? 19 : (text.length > 110 ? 21 : 25) * context.k, weight: 800, color: Mire.ink, height: 1.22)),
+            Text(glue(text), textAlign: TextAlign.center, style: HType.text(small ? 19 : (text.length > 110 ? 21 : 25) * context.k, weight: 800, color: Mire.ink, height: 1.22)),
             if (note != null) ...[const SizedBox(height: 10), Text(note!, textAlign: TextAlign.center, style: HType.text(15.5, weight: 650, color: const Color(0xFF5D5480)))],
           ]),
         ),
@@ -251,16 +255,16 @@ class _Quiz extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final r = s.round!;
+    final r = s.round!, tight = context.tight;
     return FillScroll(
       child: Column(children: [
         const Spacer(),
         Appear(scale: 0.86, child: PromptCard(r.prompt, kicker: 'Question ${r.quizIndex + 1} sur 3')),
         const Spacer(),
-        const SizedBox(height: 16),
+        SizedBox(height: tight ? 10 : 16),
         for (final (i, c) in r.choices.indexed)
           Padding(
-            padding: const EdgeInsets.only(bottom: 11),
+            padding: EdgeInsets.only(bottom: tight ? 7 : 11),
             child: Appear(
               delay: 420 + i * 90,
               from: Offset(i.isEven ? -60 : 60, 0),
@@ -274,7 +278,7 @@ class _Quiz extends StatelessWidget {
                   onTap: picked == null ? () => onPick('$i') : null,
                   color: quizColors[i],
                   border: picked == '$i' ? Mire.ink : null,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                  padding: EdgeInsets.symmetric(horizontal: 14, vertical: tight ? 6 : 13),
                   child: Row(children: [
                     Container(width: 34, height: 34, decoration: BoxDecoration(color: Mire.ink, borderRadius: BorderRadius.circular(11)), child: Center(child: Text('ABCD'[i], textScaler: TextScaler.noScaling, style: HType.show(17, color: quizColors[i])))),
                     const SizedBox(width: 13),
@@ -313,8 +317,9 @@ class _Who extends StatelessWidget {
     final r = s.round!;
     final people = [for (final id in r.participants) ?s.player(id)];
     return LayoutBuilder(builder: (context, box) {
-      final cols = people.length <= 4 ? 2 : people.length <= 6 && box.maxHeight > 520 ? 2 : 3;
-      final w = (math.min(box.maxWidth, 520.0) - HSpace.gutter * 2 - 12 * (cols - 1)) / cols;
+      final cols = people.length <= 4 ? 2 : people.length <= 6 && box.maxHeight > 520 ? 2 : people.length > 6 && context.tight ? 4 : 3;
+      final gap = cols == 4 ? 8.0 : 12.0;
+      final w = (math.min(box.maxWidth, 520.0) - HSpace.gutter * 2 - gap * (cols - 1)) / cols - 0.1;
       final face = math.min(w * 0.6, people.length > 4 ? 76.0 : 104.0);
       return FillScroll(
         child: Column(children: [
@@ -322,7 +327,7 @@ class _Who extends StatelessWidget {
           Appear(scale: 0.86, child: PromptCard(r.prompt)),
           const Spacer(),
           const SizedBox(height: 16),
-          Wrap(alignment: WrapAlignment.center, spacing: 12, runSpacing: 11, children: [
+          Wrap(alignment: WrapAlignment.center, spacing: gap, runSpacing: 11, children: [
             for (final (i, p) in people.indexed)
               SizedBox(
                 width: w,
@@ -342,7 +347,9 @@ class _Who extends StatelessWidget {
                       child: Column(children: [
                         PlayerAvatar(p.avatar, size: face, mood: picked == p.id ? AvatarMood.sad : AvatarMood.idle),
                         const SizedBox(height: 4),
-                        FitText(p.id == s.me ? 'Moi' : p.name, style: HType.text(16.5, weight: 800, color: Mire.ink)),
+                        cols == 4
+                            ? Text(p.id == s.me ? 'Moi' : p.name, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: HType.text(13, weight: 800, color: Mire.ink))
+                            : FitText(p.id == s.me ? 'Moi' : p.name, style: HType.text(16.5, weight: 800, color: Mire.ink)),
                       ]),
                     ),
                   ),

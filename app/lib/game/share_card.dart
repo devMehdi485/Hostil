@@ -65,7 +65,7 @@ class _ShareSheetState extends State<_ShareSheet> {
         const SizedBox(height: 18),
         ShowButton('Partager l’image', icon: Glyph.share, busy: _busy, onTap: _share),
         const SizedBox(height: 10),
-        ShowButton('Fermer', kind: ShowButtonKind.plain, onTap: () => Navigator.pop(context)),
+        ShowButton('Fermer', color: context.c.field, onTap: () => Navigator.pop(context)),
       ]);
 }
 
@@ -89,6 +89,7 @@ class ShareCard extends StatelessWidget {
     final prize = s.awards.where((a) => a.playerId == winner.id).firstOrNull ?? s.awards.firstOrNull;
     final prizeOwner = prize == null ? null : s.player(prize.playerId);
     final many = order.length > 6;
+    final tie = order.where((p) => p.rank == 1).length > 1;
     return MediaQuery(
       data: const MediaQueryData(disableAnimations: true),
       child: SizedBox.fromSize(
@@ -96,27 +97,30 @@ class ShareCard extends StatelessWidget {
         child: CustomPaint(
           painter: _CardPainter(),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 26, 22, 20),
+            padding: EdgeInsets.fromLTRB(22, many ? 20 : 26, 22, many ? 14 : 20),
             child: Column(children: [
-              const SizedBox(height: 74, child: FittedBox(child: Logo(height: 44, plate: true))),
-              const SizedBox(height: 10),
-              PlayerAvatar(winner.avatar, size: many ? 116 : 138, mood: AvatarMood.happy, still: true),
+              SizedBox(height: many ? 62 : 74, child: const FittedBox(child: Logo(height: 44, plate: true))),
+              SizedBox(height: many ? 6 : 10),
+              PlayerAvatar(winner.avatar, size: many ? 108 : 138, mood: AvatarMood.happy, still: true),
               const SizedBox(height: 4),
               Block(
                 color: Mire.ink, edge: const Color(0xFF4A3F77),
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
-                child: FitText('${winner.name} gagne !', style: HType.show(27, color: Mire.yellow)),
+                padding: const EdgeInsets.fromLTRB(18, 7, 18, 6),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  FitText(tie ? 'Égalité au sommet !' : '${winner.name} gagne !', style: HType.show(26, color: Mire.yellow)),
+                  Text('${CountUp.format(winner.score)} points', style: HType.text(14.5, weight: 800, color: Mire.chalk, height: 1.2)),
+                ]),
               ),
               const Spacer(),
-              for (final p in order)
+              for (final p in tie ? order : order.skip(1))
                 Container(
-                  margin: const EdgeInsets.only(bottom: 5),
+                  margin: EdgeInsets.only(bottom: many ? 4 : 5),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                  height: many ? 31 : 37,
+                  height: many ? 29 : 37,
                   decoration: BoxDecoration(color: p.rank == 1 ? Mire.yellow : Mire.chalk, borderRadius: BorderRadius.circular(12)),
                   child: Row(children: [
                     SizedBox(width: 22, child: Text('${p.rank}', style: HType.show(15, color: Mire.ink))),
-                    PlayerAvatar(p.avatar, size: many ? 26 : 31, still: true),
+                    PlayerAvatar(p.avatar, size: many ? 24 : 31, still: true),
                     const SizedBox(width: 8),
                     Expanded(child: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: HType.text(15.5, weight: 800, color: Mire.ink))),
                     Text(CountUp.format(p.score), style: HType.show(15, color: Mire.ink)),
@@ -124,13 +128,13 @@ class ShareCard extends StatelessWidget {
                 ),
               const Spacer(),
               SizedBox(
-                height: 104,
+                height: many ? 86 : 104,
                 child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  HostFigure(s.settings.hostId, size: 92, mood: HostMood.moqueur, still: true),
+                  HostFigure(s.settings.hostId, size: many ? 80 : 92, mood: HostMood.moqueur, still: true),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
+                      padding: EdgeInsets.only(bottom: many ? 8 : 16),
                       child: Bubble(
                         color: Mire.chalk, tail: const Offset(0, 0.6), padding: const EdgeInsets.fromLTRB(13, 9, 13, 10),
                         child: Text(
