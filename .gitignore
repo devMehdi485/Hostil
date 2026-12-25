@@ -1,0 +1,28 @@
+# Serveur
+node_modules/
+server/dist/
+server/data/
+.env
+*.db
+*.db-*
+
+# Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+app/android/.gradle/
+app/android/local.properties
+app/android/app/.cxx/
+app/android/.kotlin/
+
+# Secrets de signature : jamais dans le dépôt
+key.properties
+*.jks
+*.keystore
+service-account*.json
+.DS_Store

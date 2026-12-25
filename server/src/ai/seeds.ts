@@ -1,0 +1,9 @@
+import { pick, shuffle } from './local.js';
+
+const OBJECTS = 'une perceuse|un aspirateur|un sac de couchage|une raclette|un trombone|une boule à neige|un parapluie|une brouette|un minitel|une chaise pliante|un accordéon|une tondeuse|un sèche-cheveux|un cerf-volant|une bouillotte|un coffre-fort|un déambulateur|une piñata|un extincteur|une fondue|un karaoké portable|un monocycle|une armure|un toboggan|une télécommande|un tuba|une valise à roulettes|un nain de jardin|une yaourtière|un jacuzzi'.split('|');
+const PLACES = 'une aire d’autoroute|un ascenseur|une piscine municipale|un sous-marin|une salle d’attente|un mariage|une laverie|un phare|un péage|un camping sous la pluie|une station spatiale|un tribunal|un vide-grenier|une bibliothèque|un drive|un château hanté|un vestiaire|une remontée mécanique|un musée la nuit|une cantine|un car scolaire|un parking souterrain|une foire agricole|un aéroport à 5 h du matin'.split('|');
+const BEINGS = 'un pigeon|une tante éloignée|un robot vexé|un vigile philosophe|une oie|un fantôme débutant|un maire|un sosie raté|un hamster|un moniteur de ski|un plombier|un vampire|un poney|une diva|un stagiaire|un détective|un mime|un homard|un influenceur|une chorale|un yéti|un notaire|une loutre|un pirate'.split('|');
+const ANGLES = 'une vengeance minuscule|une promesse intenable|un malentendu|un record absurde|une loi qui n’existe pas|un secret de famille|une première fois|une panne au pire moment|un objet qui parle|un souvenir honteux|une catastrophe polie|un complot sans intérêt|un avant et un après|une dernière chance|une règle que personne ne respecte|un métier du futur|une excuse|une invention inutile|un cadeau empoisonné|un duel ridicule'.split('|');
+
+/** Quatre ingrédients au hasard, soit plus de 340 000 combinaisons par manche. */
+export const drawSeeds = (): string[] => shuffle([pick(OBJECTS), pick(PLACES), pick(BEINGS), pick(ANGLES)]);
