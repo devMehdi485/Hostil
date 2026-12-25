@@ -49,7 +49,7 @@ export function legalPage(slug: string): string | null {
 <p>N’écrivez pas d’informations personnelles sensibles dans vos réponses : c’est un jeu, et tout le salon les lit.</p>
 <h2>Vos droits</h2><p>Dans l’application, <strong>Réglages, puis « Supprimer mes données »</strong> efface aussitôt votre identifiant et tout ce qui s’y rattache. Vous pouvez aussi demander l’accès, la rectification, la limitation ou l’effacement de vos données en écrivant à ${mail}, et saisir la CNIL (cnil.fr).</p>
 <h2>Âge</h2><p>Hostil s’adresse aux personnes de 16 ans et plus. Nous ne collectons pas sciemment de données d’enfants plus jeunes.</p>
-<h2>Autorisations du téléphone</h2><p>Internet, vibration et achats intégrés. Rien d’autre : ni micro, ni caméra, ni contacts, ni position.</p>`);
+<h2>Autorisations du téléphone</h2><p>Internet et achats intégrés. Rien d’autre : ni micro, ni caméra, ni contacts, ni position.</p>`);
     case 'conditions':
       return shell('Conditions · Hostil', `<h1>Conditions d’utilisation</h1><p>Dernière mise à jour : 25 décembre 2026.</p>
 <h2>Le jeu</h2><p>Hostil est édité par ${who}. Il est réservé aux personnes de 16 ans et plus. L’animateur est une intelligence artificielle : ses vannes sont automatiques, ses faits peuvent être faux et ses notes sont sans appel, mais aussi sans valeur.</p>
