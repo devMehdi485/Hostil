@@ -18,6 +18,13 @@ export const config = {
   publisherName: env.PUBLISHER_NAME || 'L’éditeur de Hostil',
 
   ai: {
+    /** Passerelle vers plusieurs modèles, au format OpenAI. Prioritaire si sa clé est présente. */
+    a2agent: {
+      apiKey: env.A2AGENT_API_KEY || '',
+      baseUrl: (env.A2AGENT_BASE_URL || 'https://api.a2agent.me/v1').replace(/\/+$/, ''),
+      /** Doit savoir lire une image, pour la manche de dessin. */
+      model: env.A2AGENT_MODEL || 'qwen3.8-flash',
+    },
     apiKey: env.ANTHROPIC_API_KEY || '',
     /** Laisser vide pour prendre automatiquement le dernier modèle de `family`. */
     model: env.ANTHROPIC_MODEL || '',

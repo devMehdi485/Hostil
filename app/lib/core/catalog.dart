@@ -37,7 +37,8 @@ class HostInfo {
 }
 
 const hosts = [
-  HostInfo('victor', 'Victor Hostil', 'Présentateur viré de toutes les chaînes', 'J’ai connu des plantes vertes plus charismatiques que vous.', Mire.yellow, free: true, pitch: 0.8, rate: 0.54),
+  // « victor » : son premier nom. L'identifiant reste, les apps déjà installées l'envoient au serveur.
+  HostInfo('victor', 'Mehdi Hostil', 'Présentateur viré de toutes les chaînes', 'J’ai connu des plantes vertes plus charismatiques que vous.', Mire.yellow, free: true, pitch: 0.8, rate: 0.54),
   HostInfo('josette', 'Mamie Josette', 'Championne de passif-agressif', 'C’est très bien, mon lapin. Tout le monde ne peut pas être doué.', Mire.green, pitch: 1.35, rate: 0.44),
   HostInfo('kevin', 'Coach Kévin', 'Motivateur que personne n’a appelé', 'Ce n’est pas un échec, c’est un succès qui a raté !', Mire.blue, pitch: 1.1, rate: 0.62),
   HostInfo('baronne', 'La Baronne', 'Aristocrate ruinée, mépris intact', 'Je me suis évanouie deux fois. La seconde par politesse.', Color(0xFFA974FF), pitch: 1.05, rate: 0.46),

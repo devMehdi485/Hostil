@@ -108,3 +108,25 @@ export async function table(base: string, names: string[], settings = { packId: 
 }
 
 export type { App };
+
+/** Fabrique une réponse valide à partir du schéma reçu. */
+export function sample(schema: any, key = ''): any {
+  if (schema.$ref) return null;
+  if (schema.anyOf) return sample(schema.anyOf[0], key);
+  if (schema.enum) return schema.enum[0];
+  switch (schema.type) {
+    case 'object': return Object.fromEntries(Object.entries(schema.properties).map(([k, v]) => [k, sample(v, k)]));
+    case 'array': {
+      const n = key === 'questions' ? 3 : key === 'choices' ? 4 : key === 'unsafe' || key === 'sameAsTruth' ? 0 : key === 'results' || key === 'awards' ? 8 : 2;
+      return Array.from({ length: n }, (_, i) => {
+        const x = sample(schema.items, key);
+        if (typeof x === 'string') return `${x} ${i + 1}`;
+        if (x && typeof x === 'object' && 'player' in x) x.player = i + 1;
+        return x;
+      });
+    }
+    case 'integer': return key === 'points' ? 780 : 1;
+    case 'boolean': return true;
+    default: return key === 'question' ? 'IA question ___ ?' : `IA ${key}`;
+  }
+}

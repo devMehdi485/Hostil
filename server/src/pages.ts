@@ -26,12 +26,18 @@ export function landingPage(code?: string): string {
     : shell('Hostil, le jeu de soirée animé par une IA', `<h1>L’animateur est une IA. Et elle vous juge.</h1><p>Hostil est un jeu de soirée pour 3 à 8 amis. Un code à 4 lettres, chacun son téléphone, et un présentateur qui invente les manches, note vos réponses et vous chambre en direct.</p><p><a class="btn" href="${store()}">Installer Hostil</a></p>`);
 }
 
+/** Qui reçoit les réponses des joueurs : dépend du service d'IA branché. */
+const aiProvider = () =>
+  config.ai.a2agent.apiKey
+    ? `<li><strong>A2Agent</strong> (Omnimodel Technology Limited, Hong Kong) relie le jeu à l’intelligence artificielle : il transmet chaque demande à l’entreprise qui fait tourner le modèle (actuellement ${esc(config.ai.a2agent.model)}). Ces prestataires, situés hors de l’Union européenne, reçoivent les pseudos, les réponses et les dessins de la partie, sans votre identifiant ni votre adresse IP. A2Agent déclare ne pas conserver ces contenus en usage normal ; l’entreprise qui fait tourner le modèle applique ses propres règles de conservation.</li>`
+    : `<li><strong>Anthropic</strong> (États-Unis) fournit le modèle d’IA. Il reçoit les pseudos, les réponses et les dessins de la partie, sans votre identifiant ni votre adresse IP, et peut les conserver un temps limité pour la sécurité, selon ses propres conditions. Les transferts hors de l’Union européenne sont encadrés par les clauses contractuelles types.</li>`;
+
 export function legalPage(slug: string): string | null {
   const mail = config.supportEmail ? `<a href="mailto:${esc(config.supportEmail)}">${esc(config.supportEmail)}</a>` : 'l’adresse de contact indiquée sur la fiche Google Play';
   const who = esc(config.publisherName);
   switch (slug) {
     case 'confidentialite':
-      return shell('Confidentialité · Hostil', `<h1>Confidentialité</h1><p>Dernière mise à jour : 25 décembre 2026.</p>
+      return shell('Confidentialité · Hostil', `<h1>Confidentialité</h1><p>Dernière mise à jour : 27 décembre 2026.</p>
 <p><strong>En bref :</strong> pas de compte, pas d’adresse mail, pas de publicité, pas de revente de données. Ce que vous écrivez pendant une partie sert à jouer, puis disparaît de nos serveurs.</p>
 <h2>Qui est responsable</h2><p>${who}. Contact : ${mail}.</p>
 <h2>Ce que nous traitons</h2><ul>
@@ -44,7 +50,7 @@ export function legalPage(slug: string): string | null {
 <li><strong>Vos signalements</strong>, si vous en envoyez, pendant 180 jours.</li></ul>
 <h2>Pourquoi nous en avons le droit</h2><p>Pour fournir le jeu que vous lancez et les achats que vous faites (exécution du contrat), et pour protéger le service des abus (intérêt légitime).</p>
 <h2>Nos prestataires</h2><ul>
-<li><strong>Anthropic</strong> (États-Unis) fournit le modèle d’IA. Il reçoit les pseudos, les réponses et les dessins de la partie, sans votre identifiant ni votre adresse IP, et peut les conserver un temps limité pour la sécurité, selon ses propres conditions. Les transferts hors de l’Union européenne sont encadrés par les clauses contractuelles types.</li>
+${aiProvider()}
 <li><strong>Google Play</strong> gère les paiements.</li><li><strong>Notre hébergeur</strong> fait fonctionner le serveur de jeu.</li></ul>
 <p>N’écrivez pas d’informations personnelles sensibles dans vos réponses : c’est un jeu, et tout le salon les lit.</p>
 <h2>Vos droits</h2><p>Dans l’application, <strong>Réglages, puis « Supprimer mes données »</strong> efface aussitôt votre identifiant et tout ce qui s’y rattache. Vous pouvez aussi demander l’accès, la rectification, la limitation ou l’effacement de vos données en écrivant à ${mail}, et saisir la CNIL (cnil.fr).</p>

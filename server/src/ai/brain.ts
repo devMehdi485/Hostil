@@ -3,7 +3,9 @@ import { config } from '../config.js';
 import type { Mode } from '../catalog.js';
 import type { Db } from '../db.js';
 import { clamp, isBlocked, sameAnswer } from '../moderation.js';
-import { LlmBrain, resolveModel } from './llm.js';
+import { a2agent, checkA2Agent, ServiceError } from './a2agent.js';
+import { claude, resolveModel } from './claude.js';
+import { LlmBrain, type Ask } from './llm.js';
 import { LocalBrain } from './local.js';
 import type { HostBrain, JudgeInput, RoundContent, ShowContext, Verdict } from './types.js';
 
@@ -151,28 +153,50 @@ export class ResilientBrain implements HostBrain {
   }
 }
 
+/** Cause d'une panne, en clair. Affichée sur /healthz : jamais le détail renvoyé par le service. */
 function describe(e: unknown): string {
-  if (e instanceof Anthropic.AuthenticationError) return 'clé API refusée';
-  if (e instanceof Anthropic.PermissionDeniedError) return 'clé API sans accès à ce modèle';
-  if (e instanceof Anthropic.NotFoundError) return 'modèle introuvable';
-  if (e instanceof Anthropic.RateLimitError) return 'limite de débit atteinte';
-  if (e instanceof Anthropic.APIConnectionTimeoutError) return 'délai dépassé';
-  if (e instanceof Anthropic.APIConnectionError) return 'API injoignable';
-  if (e instanceof Anthropic.APIError) return `erreur API ${e.status ?? ''}`.trim();
-  return (e instanceof Error ? e.message : String(e)).split('\n')[0]!.slice(0, 160);
+  if (e instanceof Anthropic.APIConnectionTimeoutError || (e instanceof Error && e.name === 'TimeoutError')) return 'délai dépassé';
+  if (e instanceof Anthropic.APIConnectionError || (e instanceof TypeError && e.message === 'fetch failed')) return 'API injoignable';
+  if (e instanceof Anthropic.APIError || e instanceof ServiceError) {
+    switch (e.status) {
+      case 401: return 'clé API refusée';
+      case 402: return 'crédit épuisé';
+      case 403: return 'clé API sans accès à ce modèle, ou crédit épuisé';
+      case 404: return 'modèle introuvable';
+      case 429: return 'limite de débit ou quota atteint';
+      default: return `erreur API ${e.status ?? ''}`.trim();
+    }
+  }
+  return (e instanceof Error ? e.message : String(e)).split('\n')[0]!.slice(0, 300);
 }
 
 export function buildBrain(db: Db): ResilientBrain {
-  const brain = new ResilientBrain(null, () => db.aiCallsToday() < config.ai.dailyCallLimit);
-  if (!config.ai.apiKey) {
-    console.warn('[ia] ANTHROPIC_API_KEY absente : mode démo, l’animateur utilise la bibliothèque locale.');
+  const { ai } = config;
+  const brain = new ResilientBrain(null, () => db.aiCallsToday() < ai.dailyCallLimit);
+  const onUsage = (i: number, o: number) => db.recordAiCall(i, o);
+
+  let prepare: () => Promise<{ ask: Ask; model: string }>;
+  if (ai.a2agent.apiKey) {
+    const options = { ...ai.a2agent, onUsage };
+    prepare = async () => {
+      await checkA2Agent(options);
+      return { ask: a2agent(options), model: options.model };
+    };
+  } else if (ai.apiKey) {
+    const client = new Anthropic({ apiKey: ai.apiKey });
+    prepare = async () => {
+      const model = await resolveModel(client, ai.model, ai.family);
+      return { ask: claude({ client, model, effort: ai.effort, onUsage }), model };
+    };
+  } else {
+    console.warn('[ia] aucune clé API : mode démo, l’animateur utilise la bibliothèque locale.');
     return brain;
   }
-  const client = new Anthropic({ apiKey: config.ai.apiKey });
+
   const connect = (delay: number) => {
-    resolveModel(client, config.ai.model, config.ai.family)
-      .then((model) => {
-        brain.setPrimary(new LlmBrain({ client, model, effort: config.ai.effort, onUsage: (i, o) => db.recordAiCall(i, o) }), model);
+    prepare()
+      .then(({ ask, model }) => {
+        brain.setPrimary(new LlmBrain(ask), model);
         console.log(`[ia] animateur en ligne, modèle ${model}`);
       })
       .catch((e: unknown) => {

@@ -99,9 +99,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         },
         child: PageView(controller: _pages, onPageChanged: (i) => setState(() => _page = i), children: [
           const _Pitch(
-            title: 'Voici Victor.\nIl anime.\nVous subissez.',
+            title: 'Voici Mehdi.\nIl anime.\nVous subissez.',
             body: 'Une IA mène l’émission en direct : elle invente les manches, lit vos réponses et les note sans la moindre diplomatie.',
-            art: _VictorScene(),
+            art: _HostScene(),
           ),
           const _Pitch(
             title: 'Un code,\nchacun son\ntéléphone.',
@@ -160,8 +160,8 @@ class FitTextBlock extends StatelessWidget {
   Widget build(BuildContext context) => FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(text, style: style));
 }
 
-class _VictorScene extends StatelessWidget {
-  const _VictorScene();
+class _HostScene extends StatelessWidget {
+  const _HostScene();
 
   @override
   Widget build(BuildContext context) => SizedBox(

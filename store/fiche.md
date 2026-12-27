@@ -16,7 +16,7 @@ Tout est prêt à copier dans la Play Console. Les images sont dans `store/image
 
 > L'animateur est une IA. Et elle vous juge.
 >
-> Hostil transforme votre salon en plateau télé. Une personne crée la partie, les autres la rejoignent avec un code à 4 lettres, chacun sur son téléphone. Victor Hostil, présentateur viré de toutes les chaînes, prend l'antenne : il invente les manches, lit vos réponses, les note et vous le dit en face.
+> Hostil transforme votre salon en plateau télé. Une personne crée la partie, les autres la rejoignent avec un code à 4 lettres, chacun sur son téléphone. Mehdi Hostil, présentateur viré de toutes les chaînes, prend l'antenne : il invente les manches, lit vos réponses, les note et vous le dit en face.
 >
 > SIX MANCHES, JAMAIS LA MÊME ÉMISSION
 > • Quiz éclair : trois questions, et la vitesse compte.
@@ -33,7 +33,7 @@ Tout est prêt à copier dans la Play Console. Les images sont dans `store/image
 > • Un téléphone perd le réseau ? Il reprend sa place et ses points tout seul.
 >
 > CHOISISSEZ VOTRE BOURREAU
-> Victor Hostil est offert. Mamie Josette, Coach Kévin et La Baronne se débloquent dans la boutique, comme les packs Soirée, Culture, Foot, Entre collègues, Années 2000 et Ciné & séries. Un seul joueur achète, toute la table en profite.
+> Mehdi Hostil est offert. Mamie Josette, Coach Kévin et La Baronne se débloquent dans la boutique, comme les packs Soirée, Culture, Foot, Entre collègues, Années 2000 et Ciné & séries. Un seul joueur achète, toute la table en profite.
 >
 > UNE PARTIE OFFERTE CHAQUE JOUR
 > Rejoindre une partie est toujours gratuit. Pour enchaîner : le Pass du soir, valable 24 heures, ou les parties illimitées, en une fois. Pas de publicité, pas d'abonnement, pas de compte à créer.

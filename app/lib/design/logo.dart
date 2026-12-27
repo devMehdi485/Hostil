@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'host_figure.dart';
 import 'tokens.dart';
 
-/// HOSTIL : la tête de Victor remplace le O.
+/// HOSTIL : la tête de Mehdi remplace le O.
 class Logo extends StatefulWidget {
   const Logo({super.key, this.height = 64, this.color, this.edge, this.plate = false, this.entrance = false});
 

@@ -57,7 +57,7 @@ def roll(a, b, v=.5):
     k, n = 0, int((b - a) * 8)
     while k < n: rhythm.add(snare(), a + k / 8, v * (.25 + .75 * k / n)); k += 1
 
-# --- Victor : un trombone bouché, une syllabe par note -----------------------------
+# --- Mehdi : un trombone bouché, une syllabe par note -----------------------------
 def wah(m, d, v=1.0):
     x = t(d); f = hz(m) * (1 + .05*np.exp(-x*22) - .03*(x/d)) * (1 + .006*np.sin(2*np.pi*5.6*x)); p = 2*np.pi*np.cumsum(f)/SR
     centre = 380 + 950 * np.sin(np.pi * np.minimum(1, (x / d) ** .7)) ** 1.5; s = np.zeros_like(x)

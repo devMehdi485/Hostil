@@ -192,7 +192,7 @@ class Wipe extends CustomPainter {
 
 Widget pattern(Color c, Mode m) => ColoredBox(color: c, child: StagePattern(color: Color.lerp(c, Colors.white, Mire.on(c) == Mire.ink ? 0.2 : 0.1)!, mode: m));
 
-/// Gros plan sur Victor, qui lâche sa phrase.
+/// Gros plan sur Mehdi, qui lâche sa phrase.
 List<Widget> closeUp(double t, List<(double, List<(double, Widget)>)> lines, {HostMood mood = HostMood.moqueur, List<(double, double)> speech = const []}) => [
   Positioned.fill(child: CustomPaint(painter: Spotlight(t))),
   Positioned(

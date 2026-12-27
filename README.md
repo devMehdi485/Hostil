@@ -1,6 +1,6 @@
 # Hostil
 
-Le jeu de soirée dont l'animateur est une IA. Une personne crée la partie, ses amis la rejoignent avec un code à 4 lettres, et Victor Hostil prend l'antenne : il invente les manches, juge les réponses, distribue les points et chambre tout le monde. De 3 à 8 joueurs, 15 à 20 minutes, jamais deux fois la même émission.
+Le jeu de soirée dont l'animateur est une IA. Une personne crée la partie, ses amis la rejoignent avec un code à 4 lettres, et Mehdi Hostil prend l'antenne : il invente les manches, juge les réponses, distribue les points et chambre tout le monde. De 3 à 8 joueurs, 15 à 20 minutes, jamais deux fois la même émission.
 
 ![Bandeau](store/images/bandeau-1024x500.png)
 
@@ -46,14 +46,15 @@ Autres réglages utiles : `GAME_SPEED=0.3` accélère les étapes, `MIN_PLAYERS=
 cd server
 fly launch --copy-config --no-deploy          # choisir un nom d'application
 fly volumes create hostil_data --region cdg --size 1
-fly secrets set ANTHROPIC_API_KEY=… PUBLISHER_NAME="…" SUPPORT_EMAIL=… \
+fly secrets set A2AGENT_API_KEY=… PUBLISHER_NAME="…" SUPPORT_EMAIL=… \
   GOOGLE_SERVICE_ACCOUNT_JSON="$(base64 -w0 compte-de-service.json)"
 fly deploy
 ```
 
 - **Une seule machine, toujours allumée.** Les salons vivent en mémoire : un redémarrage ferme les parties en cours. C'est suffisant pour des centaines de salons simultanés ; au-delà, il faudra répartir les salons par code entre plusieurs machines.
 - Les pages `/confidentialite`, `/conditions` et `/aide` sont servies par le serveur avec `PUBLISHER_NAME` et `SUPPORT_EMAIL`.
-- `ANTHROPIC_MODEL` vide : le serveur prend au démarrage le modèle le plus récent de la famille `ANTHROPIC_MODEL_FAMILY` (`opus`, `sonnet` ou `haiku`). En production, mieux vaut fixer un identifiant précis.
+- Deux services d'IA possibles : A2Agent (`A2AGENT_API_KEY`, `A2AGENT_MODEL`) ou Anthropic (`ANTHROPIC_API_KEY`). Avec A2Agent, prends un modèle qui sait lire une image, sinon la manche de dessin est jugée par la bibliothèque locale. La page `/confidentialite` nomme le service branché.
+- Avec Anthropic, `ANTHROPIC_MODEL` vide : le serveur prend au démarrage le modèle le plus récent de la famille `ANTHROPIC_MODEL_FAMILY` (`opus`, `sonnet` ou `haiku`). En production, mieux vaut fixer un identifiant précis.
 - `AI_DAILY_CALL_LIMIT` plafonne la dépense. Au-delà, l'animateur passe sur sa bibliothèque locale. Pose aussi une limite de dépense chez le fournisseur.
 
 ### Serveur d'essai gratuit, pour jouer à distance
@@ -106,7 +107,7 @@ Les tests de mise en page affichent les instantanés d'une vraie émission (`app
 
 Vérifié : les règles à 4, 6 et 8 joueurs, les coupures de réseau, les achats en mode test, 848 affichages d'écran, une partie complète entre deux apps et trois robots (coupure, podium, image à partager, revanche), et l'app Android 14 sur émulateur, version publiée comprise.
 
-À faire avant la sortie : une vraie soirée sur de vrais téléphones, l'animateur branché sur la vraie IA (testé ici contre une fausse API), un achat réel avec un compte de test Google Play, et une écoute des sons et des voix.
+À faire avant la sortie : une vraie soirée sur de vrais téléphones, l'animateur branché sur la vraie IA (testé ici contre une fausse API), un achat réel avec un compte de test Google Play, et une écoute des sons et des voix. Avec A2Agent, vérifier aussi que ses contrats couvrent l'envoi de données de joueurs européens hors de l'Union, et relire la page de confidentialité.
 
 ## Les règles du jeu
 

@@ -13,13 +13,14 @@ services:
     autoDeployTrigger: commit
     envVars:
       # Demandée au moment du déploiement. Ne jamais l'écrire ici : le dépôt est public.
-      - key: ANTHROPIC_API_KEY
+      - key: A2AGENT_API_KEY
         sync: false
-      - key: ANTHROPIC_MODEL_FAMILY
-        value: opus
-      # Une dizaine de parties par jour. Au-delà, l'animateur passe sur ses répliques de secours.
+      # Doit savoir lire une image, pour la manche de dessin. Catalogue : https://a2agent.me/models
+      - key: A2AGENT_MODEL
+        value: qwen3.8-flash
+      # Une trentaine de parties par jour. Au-delà, l'animateur passe sur ses répliques de secours.
       - key: AI_DAILY_CALL_LIMIT
-        value: "200"
+        value: "600"
       # Pas « production » : la boutique factice y est refusée.
       - key: NODE_ENV
         value: essai

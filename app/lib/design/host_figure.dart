@@ -319,7 +319,7 @@ class HostPainter extends CustomPainter {
 
   // --- Têtes ------------------------------------------------------------------------
 
-  /// Tête de Victor, réutilisée dans le logo et l'icône.
+  /// Tête de Mehdi, réutilisée dans le logo et l'icône.
   static final victorHead = Shapes.polygon(const [Offset(38, 44), Offset(162, 44), Offset(148, 160), Offset(52, 160)], 40);
 
   void _victor(Canvas c, double open, bool blink) {

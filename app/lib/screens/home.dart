@@ -74,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Expanded(
           child: LayoutBuilder(builder: (context, box) {
             final top = MediaQuery.paddingOf(context).top;
-            // Sans la place pour une bulle, Victor garde la vedette et se tait.
+            // Sans la place pour une bulle, Mehdi garde la vedette et se tait.
             final talks = box.maxHeight - top > 270;
             final size = math.min((box.maxHeight - top) * (talks ? 0.6 : 0.86), math.min(box.maxWidth * 0.68, 330.0));
             return Stack(clipBehavior: Clip.none, children: [
@@ -83,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 left: 0, right: 0, bottom: -2,
                 child: Center(
                   child: Pressable(
-                    label: 'Victor Hostil : ${_lines[_line]}',
+                    label: 'Mehdi Hostil : ${_lines[_line]}',
                     sound: null,
                     onTap: _poke,
                     builder: (context, p) => Transform.scale(
@@ -144,7 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// La régie : le pupitre sur lequel Victor s'accoude.
+/// La régie : le pupitre sur lequel Mehdi s'accoude.
 class _Desk extends StatelessWidget {
   const _Desk({required this.child});
   final Widget child;
