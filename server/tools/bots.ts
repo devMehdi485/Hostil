@@ -70,14 +70,24 @@ async function register(i: number): Promise<Bot> {
 
 const recorded = new Map<string, Snapshot>();
 
-function play(bot: Bot, room: string, i: number): Promise<void> {
+/** Joue jusqu'à la fermeture du salon, et revient après une coupure, comme l'app. */
+async function play(bot: Bot, room: string, i: number): Promise<void> {
+  for (let drops = 0; drops < 8; drops++) {
+    if ((await connect(bot, room, i)) === 'over') return;
+    await pause(400, 1500);
+    console.log(`${bot.name} revient après une coupure`);
+  }
+}
+
+function connect(bot: Bot, room: string, i: number): Promise<'over' | 'dropped'> {
   return new Promise((done) => {
     const ws = new WebSocket(`${base.replace(/^http/, 'ws')}/ws`);
     const send = (m: object) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m));
     let acted = '';
     ws.on('open', () => send({ t: 'hello', v: 1, token: bot.token, code: room, name: bot.name, avatar: { shape: (i * 5 + 1) % 12, color: (i * 3) % 10, face: (i * 2 + 1) % 8, extra: (i * 4 + 1) % 10 } }));
-    ws.on('close', () => done());
-    ws.on('error', () => done());
+    // 1000 et 1008 : le serveur a fini ou refuse. Tout le reste est une coupure.
+    ws.on('close', (code) => done(code === 1000 || code === 1008 ? 'over' : 'dropped'));
+    ws.on('error', () => done('dropped'));
     ws.on('message', async (raw) => {
       const s = JSON.parse(String(raw)) as Snapshot | { t: string; message?: string };
       if (s.t === 'error') console.log(`${bot.name} : ${(s as { message: string }).message}`);

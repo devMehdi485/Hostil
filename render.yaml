@@ -1,0 +1,33 @@
+# Serveur d'essai pour jouer à distance, sur l'offre gratuite de Render.
+# Lien de déploiement : https://render.com/deploy?repo=https://github.com/devMehdi485/Hostil
+services:
+  - type: web
+    name: hostil-plateau-q7m4
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: server
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      # Demandée au moment du déploiement. Ne jamais l'écrire ici : le dépôt est public.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ANTHROPIC_MODEL_FAMILY
+        value: opus
+      # Une dizaine de parties par jour. Au-delà, l'animateur passe sur ses répliques de secours.
+      - key: AI_DAILY_CALL_LIMIT
+        value: "200"
+      # Pas « production » : la boutique factice y est refusée.
+      - key: NODE_ENV
+        value: essai
+      - key: BILLING_MODE
+        value: test
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DB_PATH
+        value: /tmp/hostil.db
+      - key: NODE_VERSION
+        value: 22.24.0

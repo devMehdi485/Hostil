@@ -56,6 +56,20 @@ fly deploy
 - `ANTHROPIC_MODEL` vide : le serveur prend au démarrage le modèle le plus récent de la famille `ANTHROPIC_MODEL_FAMILY` (`opus`, `sonnet` ou `haiku`). En production, mieux vaut fixer un identifiant précis.
 - `AI_DAILY_CALL_LIMIT` plafonne la dépense. Au-delà, l'animateur passe sur sa bibliothèque locale. Pose aussi une limite de dépense chez le fournisseur.
 
+### Serveur d'essai gratuit, pour jouer à distance
+
+[Déployer sur Render](https://render.com/deploy?repo=https://github.com/devMehdi485/Hostil) : le lien lit `render.yaml`, demande la clé API (rangée chez Render, jamais dans le dépôt ni dans l'app) et met le serveur en ligne à Francfort. Puis l'app d'essai :
+
+```bash
+cd app
+flutter build apk --release --target-platform android-arm,android-arm64 \
+  --dart-define=SERVER_URL=https://hostil-plateau-q7m4.onrender.com --dart-define=FAKE_STORE=true
+```
+
+- L'offre gratuite s'endort après 15 minutes sans joueur et met environ une minute à se réveiller. Au réveil, la base est vide : les comptes et les achats factices repartent de zéro. C'est pour les essais, pas pour la sortie.
+- La boutique y est factice (`BILLING_MODE=test`) : tout s'y débloque sans payer.
+- `/healthz` dit si l'IA est branchée (`"ia":"ia"`), sinon pourquoi (`derniereErreurIA`).
+
 ## Fabriquer l'application signée
 
 ```bash

@@ -34,6 +34,9 @@ function ipOf(req: IncomingMessage): string {
   if (config.trustProxy) {
     const fly = req.headers['fly-client-ip'];
     if (typeof fly === 'string') return fly;
+    // Chez Render, tout passe par Cloudflare, qui écrase cet en-tête : sans lui, tous les joueurs auraient la même adresse.
+    const cloudflare = req.headers['cf-connecting-ip'];
+    if (process.env.RENDER && typeof cloudflare === 'string') return cloudflare;
     // Seule la dernière adresse est ajoutée par notre propre proxy ; les précédentes sont falsifiables.
     const fwd = String(req.headers['x-forwarded-for'] ?? '').split(',').at(-1)?.trim();
     if (fwd) return fwd;
@@ -94,7 +97,7 @@ export function createApp(overrides: { db?: Db; brain?: ResilientBrain } = {}): 
     }
 
     if (req.method === 'GET') {
-      if (path === '/healthz') return json(200, { ok: true, rooms: rooms.size, ia: brain.status.mode, budgetRestant: Math.max(0, config.ai.dailyCallLimit - db.aiCallsToday()) });
+      if (path === '/healthz') return json(200, { ok: true, rooms: rooms.size, ia: brain.status.mode, modele: brain.status.model, derniereErreurIA: brain.status.lastError, budgetRestant: Math.max(0, config.ai.dailyCallLimit - db.aiCallsToday()) });
       if (path === '/') return html(landingPage());
       const invite = path.match(/^\/j\/([A-Za-z]{4})$/);
       if (invite) return html(landingPage(invite[1]!.toUpperCase()));
