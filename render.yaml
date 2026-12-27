@@ -17,7 +17,7 @@ services:
         sync: false
       # Doit savoir lire une image, pour la manche de dessin. Catalogue : https://a2agent.me/models
       - key: A2AGENT_MODEL
-        value: qwen3.8-flash
+        value: kimi-k2.5
       # Une trentaine de parties par jour. Au-delà, l'animateur passe sur ses répliques de secours.
       - key: AI_DAILY_CALL_LIMIT
         value: "600"

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Mode } from '../catalog.js';
 import { toPngBase64 } from '../drawing.js';
-import { answerTag, closePrompt, judgeIntro, openPrompt, RESULT_RULES, roundPrompt, screenPrompt, systemPrompt } from './prompts.js';
+import { announcePrompt, answerTag, closePrompt, judgeIntro, openPrompt, RESULT_RULES, roundPrompt, screenPrompt, systemPrompt } from './prompts.js';
 import { roundKey, type HostBrain, type JudgeInput, type RoundContent, type ShowContext, type Verdict } from './types.js';
 
 const base = { title: z.string(), intro: z.string(), waitLines: z.array(z.string()) };
@@ -17,6 +17,7 @@ const ROUND_SCHEMAS = {
   }),
 } satisfies Record<Mode, z.ZodType>;
 
+const announceSchema = z.object({ intro: z.string(), waitLines: z.array(z.string()) });
 const openSchema = z.object({ showTitle: z.string(), opening: z.string() });
 const screenSchema = z.object({ unsafe: z.array(z.number().int()), sameAsTruth: z.array(z.number().int()) });
 const result = { player: z.number().int(), points: z.number().int(), comment: z.string(), safe: z.boolean() };
@@ -39,7 +40,11 @@ export type Ask = <T extends z.ZodType>(q: { system: string; schema: T; content:
 
 /** L'animateur piloté par une IA. Chaque appel est indépendant : le contexte utile est résumé dans le message. */
 export class LlmBrain implements HostBrain {
-  constructor(private service: Ask) {}
+  /**
+   * `facts` : source des questions de culture quand le modèle n'est pas fiable sur les faits.
+   * Il garde alors l'annonce, les commentaires et toutes les autres manches.
+   */
+  constructor(private service: Ask, private facts?: Pick<HostBrain, 'createRound'>) {}
 
   private ask<T extends z.ZodType>(hostId: string, schema: T, content: Part[] | string, timeout: number): Promise<z.infer<T>> {
     return this.service({ system: systemPrompt(hostId), schema, content: typeof content === 'string' ? [{ text: content }] : content, timeout });
@@ -50,6 +55,13 @@ export class LlmBrain implements HostBrain {
   }
 
   async createRound(ctx: ShowContext, mode: Mode): Promise<RoundContent> {
+    if (this.facts && (mode === 'bluff' || mode === 'quiz')) {
+      const [round, announce] = await Promise.all([
+        this.facts.createRound(ctx, mode),
+        this.ask(ctx.hostId, announceSchema, announcePrompt(ctx, mode), 20_000),
+      ]);
+      return { ...round, ...announce };
+    }
     const content = await this.ask(ctx.hostId, ROUND_SCHEMAS[mode], roundPrompt(ctx, mode), 45_000);
     return { mode, ...content } as RoundContent;
   }

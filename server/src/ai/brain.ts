@@ -175,12 +175,13 @@ export function buildBrain(db: Db): ResilientBrain {
   const brain = new ResilientBrain(null, () => db.aiCallsToday() < ai.dailyCallLimit);
   const onUsage = (i: number, o: number) => db.recordAiCall(i, o);
 
-  let prepare: () => Promise<{ ask: Ask; model: string }>;
+  let prepare: () => Promise<{ ask: Ask; model: string; facts?: HostBrain }>;
   if (ai.a2agent.apiKey) {
     const options = { ...ai.a2agent, onUsage };
     prepare = async () => {
       await checkA2Agent(options);
-      return { ask: a2agent(options), model: options.model };
+      // Ces modèles inventent volontiers la « vraie » réponse d'un bluff ou d'un quiz : ces questions viennent de la bibliothèque.
+      return { ask: a2agent(options), model: options.model, facts: new LocalBrain() };
     };
   } else if (ai.apiKey) {
     const client = new Anthropic({ apiKey: ai.apiKey });
@@ -195,8 +196,8 @@ export function buildBrain(db: Db): ResilientBrain {
 
   const connect = (delay: number) => {
     prepare()
-      .then(({ ask, model }) => {
-        brain.setPrimary(new LlmBrain(ask), model);
+      .then(({ ask, model, facts }) => {
+        brain.setPrimary(new LlmBrain(ask, facts), model);
         console.log(`[ia] animateur en ligne, modèle ${model}`);
       })
       .catch((e: unknown) => {

@@ -53,7 +53,7 @@ fly deploy
 
 - **Une seule machine, toujours allumée.** Les salons vivent en mémoire : un redémarrage ferme les parties en cours. C'est suffisant pour des centaines de salons simultanés ; au-delà, il faudra répartir les salons par code entre plusieurs machines.
 - Les pages `/confidentialite`, `/conditions` et `/aide` sont servies par le serveur avec `PUBLISHER_NAME` et `SUPPORT_EMAIL`.
-- Deux services d'IA possibles : A2Agent (`A2AGENT_API_KEY`, `A2AGENT_MODEL`) ou Anthropic (`ANTHROPIC_API_KEY`). Avec A2Agent, prends un modèle qui sait lire une image, sinon la manche de dessin est jugée par la bibliothèque locale. La page `/confidentialite` nomme le service branché.
+- Deux services d'IA possibles : A2Agent (`A2AGENT_API_KEY`, `A2AGENT_MODEL`) ou Anthropic (`ANTHROPIC_API_KEY`). Avec A2Agent, prends un modèle qui sait lire une image, sinon la manche de dessin est jugée par la bibliothèque locale. `kimi-k2.5` a été retenu à l'essai : drôle, rapide, et il lit les dessins. Aucun modèle essayé n'étant fiable sur les faits, les questions des manches Bluff et Quiz viennent alors de la bibliothèque du jeu (34 et 46 questions). La page `/confidentialite` nomme le service branché.
 - Avec Anthropic, `ANTHROPIC_MODEL` vide : le serveur prend au démarrage le modèle le plus récent de la famille `ANTHROPIC_MODEL_FAMILY` (`opus`, `sonnet` ou `haiku`). En production, mieux vaut fixer un identifiant précis.
 - `AI_DAILY_CALL_LIMIT` plafonne la dépense. Au-delà, l'animateur passe sur sa bibliothèque locale. Pose aussi une limite de dépense chez le fournisseur.
 

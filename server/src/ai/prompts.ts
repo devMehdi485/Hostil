@@ -87,6 +87,13 @@ ${MODE_BRIEFS[mode]}
 Ingrédients tirés au hasard : ${ctx.seeds.join(', ')}. Pars d'un ou deux d'entre eux pour trouver une idée à laquelle personne n'aurait pensé, en restant dans l'ambiance.
 ${ctx.avoid.length ? `Déjà joué, à ne pas refaire ni paraphraser :\n${ctx.avoid.slice(0, RECENT).map((a) => `- ${a}`).join('\n')}` : ''}`;
 
+/** Annonce seule : la question est déjà choisie, et le modèle ne la connaît pas pour ne rien dévoiler. */
+export const announcePrompt = (ctx: ShowContext, mode: 'bluff' | 'quiz') => `${scene(ctx)}
+
+La prochaine manche est ${mode === 'bluff' ? 'un BLUFF : une question très peu connue, chacun invente une fausse réponse crédible, puis doit repérer la vraie' : 'un QUIZ ÉCLAIR : trois questions de culture à choix multiple, et la vitesse compte'}. Les questions sont déjà prêtes. N'en invente pas, n'en annonce pas le sujet.
+- intro : ta réplique pour lancer la manche, 120 caractères maximum.
+- waitLines : 3 piques aux joueurs qui traînent, 70 caractères maximum chacune, sans prénom.`;
+
 const escape = (s: string) => s.replace(/</g, '‹').replace(/>/g, '›');
 export const answerTag = (n: number, text: string, attrs = '') => `<reponse joueur="${n}"${attrs}>${escape(text)}</reponse>`;
 

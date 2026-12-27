@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { after, before, beforeEach, it } from 'node:test';
 import { a2agent, checkA2Agent, extractJson } from '../src/ai/a2agent.js';
 import { ResilientBrain } from '../src/ai/brain.js';
+import { LocalBrain } from '../src/ai/local.js';
 import { LlmBrain } from '../src/ai/llm.js';
 import type { ShowContext } from '../src/ai/types.js';
 import { sample, startApp, table } from './helpers.js';
@@ -127,6 +128,19 @@ it('retrouve le JSON au milieu d’un raisonnement ou d’un bloc de code', () =
   assert.throws(() => extractJson('rien'));
 });
 
+it('prend les questions de culture dans la bibliothèque, sans les montrer au modèle', async () => {
+  const b = new ResilientBrain(new LlmBrain(a2agent(options), new LocalBrain()));
+  for (const mode of ['bluff', 'quiz'] as const) {
+    const round = await b.createRound(ctx, mode);
+    const question = round.mode === 'bluff' ? round.question : round.mode === 'quiz' ? round.questions[0]!.question : '';
+    assert.ok(question && !question.startsWith('IA'));
+    assert.equal(round.intro, 'IA intro');
+    assert.ok(!requests.at(-1)!.body.messages[1].content.includes(question));
+  }
+  assert.equal((await b.createRound(ctx, 'who')).title, 'IA title');
+  assert.equal(b.status.lastError, null);
+});
+
 it('vérifie la clé et le modèle au démarrage', async () => {
   await checkA2Agent(options);
   await assert.rejects(checkA2Agent({ ...options, model: 'inconnu' }), /inconnu absent, disponibles : modele-a, modele-b/);
@@ -134,7 +148,7 @@ it('vérifie la clé et le modèle au démarrage', async () => {
 });
 
 it('joue une partie entière', async () => {
-  const { app, base } = await startApp(new LlmBrain(a2agent(options)));
+  const { app, base } = await startApp(new LlmBrain(a2agent(options), new LocalBrain()));
   try {
     const { bots } = await table(base, ['Léa', 'Tom', 'Zoé'], { packId: 'grand_mix', hostId: 'victor', length: 'short' });
     bots[0]!.send({ t: 'start' });
