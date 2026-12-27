@@ -84,6 +84,10 @@ cd app && flutter analyze && flutter test     # reconnexion, et chaque écran su
 
 Les tests de mise en page affichent les instantanés d'une vraie émission (`app/test/fixtures`). Après un changement de protocole, on les régénère avec `npm run bots -- --show 8 --record fichier.json`.
 
+### Vidéo de publicité
+
+`app/tool/pub.sh` fabrique une pub verticale de 30 secondes (1080 × 1920, 60 images par seconde) pour TikTok, Reels et Shorts, à partir des dessins et des écrans de l'app. La musique et les bruitages sont synthétisés par `app/tool/pub_audio.py` : aucun droit à payer. Deux fins sont produites, « Bientôt sur Google Play » et « Sur Google Play ». Les textes et le rythme se règlent dans `app/tool/render/pub.dart`.
+
 ### Vérifié, et pas encore vérifié
 
 Vérifié : les règles à 4, 6 et 8 joueurs, les coupures de réseau, les achats en mode test, 848 affichages d'écran, une partie complète entre deux apps et trois robots (coupure, podium, image à partager, revanche), et l'app Android 14 sur émulateur, version publiée comprise.
